@@ -7,7 +7,7 @@ async function main() {
   await waitForDb();
   await migrate();
   const app = require("./app");
-  const server = app.listen(config.port, () => {
+  const server = app.listen(config.port, "0.0.0.0", () => {
     console.log(`Appointment Booking API listening on :${config.port}`);
   });
 
