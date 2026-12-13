@@ -1,0 +1,84 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+.env.development
+.env.test
+.env.production
+
+# Node
+node_modules/
+npm-debug.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Build outputs
+dist/
+build/
+out/
+
+# Package manager lock files (optional - uncomment if you prefer to commit them)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# Temporary files
+*.tmp
+.cache/
+temp/
+tmp/
+
+# Database backups
+*.sql.dump
+*.sql.backup
+
+# Private keys and certificates
+*.pem
+*.key
+*.crt
+*.cert
+
+# Session files
+sessions/
+*.session
+
+# VS Code workspace settings
+.vscode/settings.json
+.vscode/launch.json
+
+# Environment-specific files
+.env.production.local
+.env.development.local
+.env.test.local
+.env.staging.local
