@@ -27,7 +27,7 @@ services:
       DATABASE_URL: ${DATABASE_URL:-}
       JWT_SECRET: ${JWT_SECRET:-}
       JWT_EXPIRES_IN: 1d
-      CORS_ORIGIN: "*"
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
     ports:
       - "5000:5000"
     depends_on:

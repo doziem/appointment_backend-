@@ -1,3 +1,30 @@
+# Authentication
+
+The Express API exposes these rate-limited endpoints:
+
+- `POST /api/v1/auth/register`
+- `POST /api/v1/auth/login`
+
+Customer registration requires `name`, `email`, `password`, and `role` set to
+`"customer"`; `phone` is optional. Provider registration uses `role` set to
+`"provider"` and also requires `business_name` and `category`.
+
+Login accepts `email` and `password`. Successful registration and login return
+a JWT and a public user object:
+
+```json
+{
+  "token": "<jwt>",
+  "user": {
+    "id": 1,
+    "name": "Example User",
+    "email": "user@example.com",
+    "phone": null,
+    "role": "customer"
+  }
+}
+```
+
 # Database migration
 
 Set `DATABASE_URL` in `.env` to your Neon PostgreSQL connection string with
@@ -17,9 +44,9 @@ existing tables to match schema changes.
    to your Git repository. Do not commit `.env`.
 2. In Render, select **New > Blueprint** and connect the repository and branch.
 3. When prompted, set `DATABASE_URL` to your Neon connection string, including
-   `sslmode=verify-full`. Set `CORS_ORIGIN` to your frontend's origin, such as
-   `https://example.com`, or a comma-separated list of origins. Use `*` only
-   if access from any origin is intended.
+   `sslmode=verify-full`. Set `CORS_ORIGIN` to exactly your frontend's origin,
+   such as `https://example.com`. The API requires this setting and permits
+   only that single origin.
 4. Deploy the Blueprint. Render generates `JWT_SECRET`; if existing JWTs must
    remain valid, replace it in the service's environment with the existing
    secret and redeploy.

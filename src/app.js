@@ -10,7 +10,7 @@ app.set("trust proxy", 1);
 app.use(helmet());
 app.use(
   cors({
-    origin: config.corsOrigin === "*" ? true : config.corsOrigin.split(","),
+    origin: config.corsOrigin ? [config.corsOrigin] : false,
   }),
 );
 app.use(express.json({ limit: "100kb" }));

@@ -12,7 +12,7 @@ const config = {
   timezone: env.APP_TIMEZONE || "Africa/Lagos",
   slotStepMinutes: Number(env.SLOT_STEP_MINUTES) || 30,
   maxAdvanceDays: Number(env.MAX_ADVANCE_DAYS) || 90,
-  corsOrigin: env.CORS_ORIGIN || "*",
+  corsOrigin: env.CORS_ORIGIN ? env.CORS_ORIGIN.trim() : "",
   authRateLimit: Number(env.AUTH_RATE_LIMIT) || 30,
 };
 
@@ -21,6 +21,11 @@ function validateConfig() {
   if (!config.databaseUrl) problems.push("DATABASE_URL is required");
   if (!config.jwtSecret || config.jwtSecret.length < 16)
     problems.push("JWT_SECRET is required (at least 16 characters)");
+  if (!config.corsOrigin) {
+    problems.push("CORS_ORIGIN is required");
+  } else if (config.corsOrigin === "*" || config.corsOrigin.includes(",")) {
+    problems.push("CORS_ORIGIN must contain only your frontend origin");
+  }
   try {
     new Intl.DateTimeFormat("en", { timeZone: config.timezone });
   } catch {
