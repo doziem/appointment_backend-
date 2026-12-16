@@ -25,6 +25,8 @@ app.get("/health", async (_req, res) => {
 });
 
 app.use("/api/v1/auth", require("./routes/auth"));
+app.use("/api/v1/services", require("./routes/services"));
+app.use("/api/v1/availability", require("./routes/availability"));
 
 app.use(notFound);
 app.use(errorHandler);
