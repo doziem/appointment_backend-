@@ -13,4 +13,30 @@ async function servicesCreation(serviceInput) {
   return services;
 }
 
-module.exports = { servicesCreation };
+async function getAllServices() {
+  const services = await getAllServices();
+  return services;
+}
+
+async function getServiceById(id) {
+  const service = await getServiceById(id);
+  return service;
+}
+
+async function updateService(id, serviceData) {
+  const updatedService = await updateService(id, serviceData);
+  return updatedService;
+}
+
+async function deleteService(id, providerId) {
+  const deletedService = await deleteService(id, providerId);
+  return deletedService;
+}
+
+module.exports = {
+  servicesCreation,
+  getAllServices,
+  getServiceById,
+  updateService,
+  deleteService,
+};
