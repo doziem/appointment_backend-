@@ -9,7 +9,7 @@ const {
 const servicesController = {
   createService: async (req, res) => {
     try {
-      const { rows } = await servicesCreation(req.valid.body);
+      const { rows } = await servicesCreation(req.valid.body, req.providerId);
       res.status(201).json(rows[0]);
     } catch (error) {
       res.status(500).json({ error: error.message });

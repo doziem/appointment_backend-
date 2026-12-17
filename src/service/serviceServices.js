@@ -6,9 +6,9 @@ const {
   getAllServicesQuery,
 } = require("../repo/serviceRepository");
 
-async function servicesCreation(serviceInput) {
+async function servicesCreation(serviceInput, providerId) {
   const services = await createServicesQuery({
-    providerId: serviceInput.provider_id,
+    providerId,
     name: serviceInput.name,
     description: serviceInput.description,
     duration_minutes: serviceInput.duration_minutes,
