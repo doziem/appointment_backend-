@@ -23,7 +23,7 @@ router.get(
 
 router.get(
   "/",
-  validate(schemas.listAppointments),
+  validate(schemas.listAppointments, 'query'),
   appointmentController.getAppointmentList,
 );
 
