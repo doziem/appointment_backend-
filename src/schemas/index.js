@@ -80,4 +80,11 @@ const availability = z
     message: "end_time must be after start_time",
   });
 
-module.exports = { register, login, services, availability };
+const appointment = z.object({
+  service_id: z.number().int().positive(),
+  date: z.string().refine(isValidDate, "Use YYYY-MM-DD"),
+  time: z.string().regex(TIME, "Use HH:MM (24h)"),
+  notes: optionalText(500),
+});
+
+module.exports = { register, login, services, availability, appointment };

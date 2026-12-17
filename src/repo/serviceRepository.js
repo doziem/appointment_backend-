@@ -1,6 +1,6 @@
 const { query } = require("../db/pool");
 
-const createServices = async ({
+const createServicesQuery = async ({
   providerId,
   name,
   description,
@@ -16,4 +16,75 @@ const createServices = async ({
   );
 };
 
-module.exports = { createServices };
+const getAllServicesQuery = async () => {
+  const [rows] = await query(
+    `SELECT id, provider_id, name, description, duration_minutes, price, is_active
+     FROM services`,
+  );
+  return rows;
+};
+
+const getServiceByIdQuery = async (id) => {
+  const [rows] = await query(
+    `SELECT id, provider_id, name, description, duration_minutes, price, is_active  
+      FROM services
+      WHERE id = $1`,
+    [id],
+  );
+  return rows[0];
+};
+
+const updateServiceQuery = async (id, serviceData) => {
+  const [result] = await query(
+    `UPDATE services SET name = $1, description = $2, duration_minutes = $3, price = $4, is_active = $5
+      WHERE id = $6
+      RETURNING id, provider_id, name, description, duration_minutes, price, is_active`,
+    [
+      serviceData.name,
+      serviceData.description,
+      serviceData.duration_minutes,
+      serviceData.price,
+      serviceData.is_active,
+      id,
+    ],
+  );
+  return result;
+};
+
+const deleteServiceQuery = async (id, providerId) => {
+  const [result] = await query(
+    `DELETE FROM services WHERE id = $1 AND provider_id = $2 RETURNING id, provider_id, name, description, duration_minutes, price, is_active`,
+    [id, providerId],
+  );
+  return result;
+};
+
+const getServicesByIdAndIsActiveQuery = async (id, is_active) => {
+  const [rows] = await query(
+    `SELECT id, provider_id, name, description, duration_minutes, price, is_active
+      FROM services
+      WHERE provider_id = $1 AND is_active = $2`,
+    [id, is_active],
+  );
+  return rows;
+};
+
+const getActiveServiceQuery = async (providerId, serviceId) => {
+  const { rows } = await query(
+    `SELECT id, provider_id, name, duration_minutes, price
+       FROM services WHERE id = $1 AND provider_id = $2 AND is_active`,
+    [serviceId, providerId],
+  );
+
+  return rows[0];
+};
+
+module.exports = {
+  createServicesQuery,
+  getAllServicesQuery,
+  getServiceByIdQuery,
+  updateServiceQuery,
+  deleteServiceQuery,
+  getServicesByIdAndIsActiveQuery,
+  getActiveServiceQuery,
+};

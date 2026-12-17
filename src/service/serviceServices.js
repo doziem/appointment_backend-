@@ -1,7 +1,13 @@
-const { createServices } = require("../repo/serviceRepository");
+const {
+  createServicesQuery,
+  getServiceByIdQuery,
+  updateServiceQuery,
+  deleteServiceQuery,
+  getAllServicesQuery,
+} = require("../repo/serviceRepository");
 
 async function servicesCreation(serviceInput) {
-  const services = await createServices({
+  const services = await createServicesQuery({
     providerId: serviceInput.providerId,
     name: serviceInput.name,
     description: serviceInput.description,
@@ -14,22 +20,22 @@ async function servicesCreation(serviceInput) {
 }
 
 async function getAllServices() {
-  const services = await getAllServices();
+  const services = await getAllServicesQuery();
   return services;
 }
 
 async function getServiceById(id) {
-  const service = await getServiceById(id);
+  const service = await getServiceByIdQuery(id);
   return service;
 }
 
 async function updateService(id, serviceData) {
-  const updatedService = await updateService(id, serviceData);
+  const updatedService = await updateServiceQuery(id, serviceData);
   return updatedService;
 }
 
 async function deleteService(id, providerId) {
-  const deletedService = await deleteService(id, providerId);
+  const deletedService = await deleteServiceQuery(id, providerId);
   return deletedService;
 }
 
