@@ -34,10 +34,10 @@ const getServiceByIdQuery = async (id) => {
   return rows[0];
 };
 
-const updateServiceQuery = async (id, serviceData) => {
+const updateServiceQuery = async (id, providerId, serviceData) => {
   const { rows } = await query(
     `UPDATE services SET name = $1, description = $2, duration_minutes = $3, price = $4, is_active = $5
-      WHERE id = $6
+      WHERE id = $6 AND provider_id = $7
       RETURNING id, provider_id, name, description, duration_minutes, price, is_active`,
     [
       serviceData.name,
@@ -46,6 +46,7 @@ const updateServiceQuery = async (id, serviceData) => {
       serviceData.price,
       serviceData.is_active,
       id,
+      providerId,
     ],
   );
   return rows[0];

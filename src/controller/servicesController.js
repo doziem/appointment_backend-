@@ -36,7 +36,14 @@ const servicesController = {
 
   updateService: async (req, res) => {
     try {
-      const updatedService = await updateService(req.params.id, req.valid.body);
+      const updatedService = await updateService(
+        req.valid.params.id,
+        req.providerId,
+        req.valid.body,
+      );
+      if (!updatedService) {
+        return res.status(404).json({ error: "Service not found" });
+      }
       res.status(200).json(updatedService);
     } catch (error) {
       res.status(500).json({ error: error.message });

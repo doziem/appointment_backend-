@@ -21,6 +21,7 @@ router.put(
   authenticate,
   requireRole("provider"),
   loadProvider,
+  validate(schemas.idParam, "params"),
   validate(schemas.services),
   servicesController.updateService,
 );

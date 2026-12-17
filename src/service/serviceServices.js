@@ -29,8 +29,8 @@ async function getServiceById(id) {
   return service;
 }
 
-async function updateService(id, serviceData) {
-  const updatedService = await updateServiceQuery(id, serviceData);
+async function updateService(id, providerId, serviceData) {
+  const updatedService = await updateServiceQuery(id, providerId, serviceData);
   return updatedService;
 }
 
