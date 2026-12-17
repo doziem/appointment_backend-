@@ -1,7 +1,5 @@
 const express = require("express");
-const {
-  availabilityController,
-} = require("../controller/availabilityController");
+const availabilityController = require("../controller/availabilityController");
 const validate = require("../middleware/validate");
 const schemas = require("../schemas");
 

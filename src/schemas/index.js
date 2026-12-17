@@ -1,4 +1,5 @@
 const { z } = require("zod");
+const { isValidDate } = require("../util/dates");
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -87,4 +88,54 @@ const appointment = z.object({
   notes: optionalText(500),
 });
 
-module.exports = { register, login, services, availability, appointment };
+const idParam = z.object({ id: z.coerce.number().int().positive() });
+
+const listProviders = z.object({
+  q: z.string().trim().max(100).optional(),
+  category: z.string().trim().max(60).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(12),
+});
+
+const listAppointments = z.object({
+  when: z.enum(["upcoming", "history"]).optional(),
+  status: z
+    .enum(["pending", "confirmed", "declined", "cancelled", "completed"])
+    .optional(),
+});
+
+const statusChange = z.object({
+  action: z.enum(["confirm", "decline", "cancel", "complete"]),
+  reason: optionalText(300),
+});
+
+const slotsQuery = z.object({
+  service_id: z.coerce.number().int().positive(),
+  date: z.string().refine(isValidDate, "Use YYYY-MM-DD"),
+});
+
+const servicePatch = services
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, "Nothing to update");
+
+const profile = z.object({
+  business_name: z.string().trim().min(2).max(120),
+  category: z.string().trim().min(2).max(60),
+  bio: optionalText(2000),
+  location: optionalText(160),
+  phone: optionalText(30),
+});
+
+module.exports = {
+  register,
+  login,
+  services,
+  availability,
+  appointment,
+  idParam,
+  profile,
+  listProviders,
+  listAppointments,
+  statusChange,
+  servicePatch,
+};

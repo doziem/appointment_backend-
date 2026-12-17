@@ -1,5 +1,5 @@
 const { config } = require("../config");
-const { listAppointments } = require("../service/appointmentService");
+const { query } = require("../db/pool");
 
 const TZ = config.timezone;
 
@@ -18,7 +18,7 @@ const SELECT = `
 
 const appointmentRepository = {
   createAppointmentQuery: async (data) => {
-    const [result] = await db.query(
+    const { rows } = await query(
       `INSERT INTO appointments
        (customer_id, provider_id, service_id, service_name, duration_minutes, price, start_at, end_at, notes)
      VALUES ($1, $2, $3, $4, $5::int, $6,
@@ -39,11 +39,11 @@ const appointmentRepository = {
         data.notes,
       ],
     );
-    return result;
+    return rows[0];
   },
 
   getAppointmentByIdQuery: async (id) => {
-    const { rows } = await db.query(`${SELECT} WHERE a.id = $1`, [id]);
+    const { rows } = await query(`${SELECT} WHERE a.id = $1`, [id]);
     return rows[0];
   },
 
@@ -55,16 +55,26 @@ const appointmentRepository = {
     return rows[0];
   },
 
-  listAppointmentsQuery: async (where, order, params) => {
-    const [rows] = await db.query(
-      `${SELECT} WHERE ${where.join(" AND ")} ORDER BY a.start_at ${order}`,
-      params,
+  getAccessibleAppointmentQuery: async (user, id) => {
+    const { rows } = await query(
+      `${SELECT}
+       WHERE a.id = $1
+         AND (a.customer_id = $2 OR p.user_id = $2)`,
+      [id, user.id],
     );
     return rows[0];
   },
 
+  listAppointmentsQuery: async (where, order, params) => {
+    const { rows } = await query(
+      `${SELECT} WHERE ${where.join(" AND ")} ORDER BY a.start_at ${order}`,
+      params,
+    );
+    return rows;
+  },
+
   getBusyTimeQuery: async (providerId, date, timeZone) => {
-    const [rows] = await db.query(
+    const { rows } = await query(
       `SELECT EXTRACT(EPOCH FROM ((start_at AT TIME ZONE $3::text) - $2::timestamp)) / 60 AS s,
        EXTRACT(EPOCH FROM ((end_at   AT TIME ZONE $3::text) - $2::timestamp)) / 60 AS e
        FROM appointments
@@ -77,7 +87,7 @@ const appointmentRepository = {
     return rows;
   },
   getAvailabilityByDateAndTimeQuery: async (date, timeZone) => {
-    const [rows] = await db.query(
+    const { rows } = await query(
       `SELECT EXTRACT(EPOCH FROM ((now() AT TIME ZONE $2::text) - $1::timestamp)) / 60 AS m`,
       [date, timeZone],
     );
@@ -92,13 +102,13 @@ const appointmentRepository = {
     id,
     status,
   ) => {
-    const [rows] = await db.query(
+    const result = await query(
       `UPDATE appointments SET status = $1, cancelled_by = $2, status_reason = $3, updated_at = now()
       WHERE id = $4 AND status = $5`,
       [next, cancelledBy, reason, id, status],
     );
 
-    return rows;
+    return result;
   },
 };
 

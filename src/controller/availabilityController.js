@@ -7,7 +7,7 @@ const {
 } = require("../service/availabilityService");
 
 const availabilityController = {
-  create: async (req, res) => {
+  createAvailability: async (req, res) => {
     try {
       const availability = await availabilityService({
         providerId: req.providerId,
@@ -21,7 +21,7 @@ const availabilityController = {
     }
   },
 
-  update: async (req, res) => {
+  updateAvailability: async (req, res) => {
     try {
       const updatedAvailability = await updateAvailability(
         req.params.id,
@@ -50,7 +50,7 @@ const availabilityController = {
       res.status(500).json({ error: error.message });
     }
   },
-  delete: async (req, res) => {
+  deleteAvailability: async (req, res) => {
     try {
       const deletedAvailability = await deleteAvailability(
         req.params.id,

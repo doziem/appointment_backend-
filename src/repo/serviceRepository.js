@@ -17,7 +17,7 @@ const createServicesQuery = async ({
 };
 
 const getAllServicesQuery = async () => {
-  const [rows] = await query(
+  const { rows } = await query(
     `SELECT id, provider_id, name, description, duration_minutes, price, is_active
      FROM services`,
   );
@@ -25,7 +25,7 @@ const getAllServicesQuery = async () => {
 };
 
 const getServiceByIdQuery = async (id) => {
-  const [rows] = await query(
+  const { rows } = await query(
     `SELECT id, provider_id, name, description, duration_minutes, price, is_active  
       FROM services
       WHERE id = $1`,
@@ -35,7 +35,7 @@ const getServiceByIdQuery = async (id) => {
 };
 
 const updateServiceQuery = async (id, serviceData) => {
-  const [result] = await query(
+  const { rows } = await query(
     `UPDATE services SET name = $1, description = $2, duration_minutes = $3, price = $4, is_active = $5
       WHERE id = $6
       RETURNING id, provider_id, name, description, duration_minutes, price, is_active`,
@@ -48,19 +48,19 @@ const updateServiceQuery = async (id, serviceData) => {
       id,
     ],
   );
-  return result;
+  return rows[0];
 };
 
 const deleteServiceQuery = async (id, providerId) => {
-  const [result] = await query(
+  const { rows } = await query(
     `DELETE FROM services WHERE id = $1 AND provider_id = $2 RETURNING id, provider_id, name, description, duration_minutes, price, is_active`,
     [id, providerId],
   );
-  return result;
+  return rows[0];
 };
 
 const getServicesByIdAndIsActiveQuery = async (id, is_active) => {
-  const [rows] = await query(
+  const { rows } = await query(
     `SELECT id, provider_id, name, description, duration_minutes, price, is_active
       FROM services
       WHERE provider_id = $1 AND is_active = $2`,

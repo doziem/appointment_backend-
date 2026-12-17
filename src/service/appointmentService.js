@@ -1,8 +1,13 @@
-const { getServicesByIdAndIsActive } = require("../repo/serviceRepository");
+const {
+  getServiceByIdQuery,
+  getActiveServiceQuery,
+} = require("../repo/serviceRepository");
 const availabilityRepository = require("../repo/availabilityRepository");
 const appointmentRepository = require("../repo/appointmentRepository");
 
 const { config } = require("../config");
+const { query } = require("../db/pool");
+const AppError = require("../util/AppError");
 
 const { dayOfWeek, addDays, toMinutes, toHHMM } = require("../util/dates");
 
@@ -27,21 +32,23 @@ async function getAvailableSlots(providerId, service, date) {
     );
   }
 
-  const { rows: windows } =
-    availabilityRepository.getAvailabilityByProviderIdAndDayOfWeek(
+  const windows =
+    await availabilityRepository.getAvailabilityByProviderIdAndDayOfWeek(
       providerId,
       dayOfWeek(date),
     );
   if (!windows.length) return [];
 
-  const { rows: busy } = appointmentRepository.getBusyTimeQuery(
+  const busy = await appointmentRepository.getBusyTimeQuery(
     providerId,
     date,
     TZ,
   );
 
-  const { rows: nowRows } =
-    appointmentRepository.getAvailabilityByDateAndTimeQuery(date, TZ);
+  const nowRows = await appointmentRepository.getAvailabilityByDateAndTimeQuery(
+    date,
+    TZ,
+  );
   const nowMin = Number(nowRows[0].m);
   const busyList = busy.map((b) => ({ s: Number(b.s), e: Number(b.e) }));
 
@@ -59,18 +66,27 @@ async function getAvailableSlots(providerId, service, date) {
   return out;
 }
 
+async function getAppointmentForProviderOrCustomer(user, id) {
+  const appointment =
+    await appointmentRepository.getAccessibleAppointmentQuery(
+      user,
+      id,
+    );
+  if (!appointment) throw new AppError(404, "Appointment not found");
+  return appointment;
+}
+
 const appointmentService = {
   createAppointment: async (data) => {
     const { customer, service_id, date, time, notes } = data;
 
-    const [rows] = await getServiceById(service_id);
+    const serviceRow = await getServiceByIdQuery(service_id);
 
-    if (!rows || rows.length === 0)
-      throw new AppError(404, "Service not found");
+    if (!serviceRow) throw new AppError(404, "Service not found");
 
-    const providerId = rows[0].provider_id;
+    const providerId = serviceRow.provider_id;
 
-    const service = await getActiveService(providerId, service_id);
+    const service = await getActiveServiceQuery(providerId, service_id);
 
     if (!service) throw new AppError(404, "Service not found");
 
@@ -81,38 +97,27 @@ const appointmentService = {
         "That time is not available. Please choose another slot.",
       );
 
-    const { rows: ins } = await appointmentRepository.createAppointmentQuery(
-      customer.id,
+    const inserted = await appointmentRepository.createAppointmentQuery({
+      customerId: customer.id,
       providerId,
-      service.id,
-      service.name,
-      service.duration_minutes,
-      service.price,
+      serviceId: service.id,
+      serviceName: service.name,
+      serviceDurationMinutes: service.duration_minutes,
+      servicePrice: service.price,
       date,
       time,
-      TZ,
+      timeZone: TZ,
       notes,
-    );
-    return getAppointment(ins[0].id);
+    });
+    return appointmentRepository.getAppointmentByIdQuery(inserted.id);
   },
 
   getAppointment: async (id) => {
-    const [rows] = await appointmentRepository.getAppointmentByIdQuery(id);
-
-    return rows;
+    return appointmentRepository.getAppointmentByIdQuery(id);
   },
 
   getAppointmentForProviderOrCustomer: async (user, id) => {
-    const result = await getAppointment(id);
-    const { rows } =
-      await appointmentRepository.getAppointmentForProviderOrCustomerQuery(
-        result?.provider_id,
-      );
-    const isCustomer = a && a.customer_id === user.id;
-    const isProvider = a && rows[0] && rows[0].user_id === user.id;
-    if (!isCustomer && !isProvider)
-      throw new AppError(404, "Appointment not found");
-    return result;
+    return getAppointmentForProviderOrCustomer(user, id);
   },
 
   listAppointments: async (user, { when, status }) => {
@@ -136,7 +141,7 @@ const appointmentService = {
         `NOT (a.status IN ('pending','confirmed') AND a.end_at > now())`,
       );
     const order = when === "upcoming" ? "ASC" : "DESC";
-    const { rows } = await appointmentRepository.listAppointmentsQuery(
+    const rows = await appointmentRepository.listAppointmentsQuery(
       where,
       order,
       params,
@@ -144,11 +149,7 @@ const appointmentService = {
     return rows;
   },
   changeAppointmentStatus: async (user, id, action, reason) => {
-    const appointment =
-      await appointmentRepository.getAppointmentForProviderOrCustomerQuery(
-        user,
-        id,
-      );
+    const appointment = await getAppointmentForProviderOrCustomer(user, id);
     const isProvider = user.role === "provider";
     let next;
     let cancelledBy = null;
@@ -216,7 +217,7 @@ const appointmentService = {
         409,
         "This booking was just changed by someone else. Please refresh.",
       );
-    return getAppointment(id);
+    return appointmentRepository.getAppointmentByIdQuery(id);
   },
 };
 
