@@ -1,7 +1,7 @@
 const { query } = require("../db/pool");
 
 const createServicesQuery = async ({
-  providerId,
+  c,
   name,
   description,
   duration_minutes,

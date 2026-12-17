@@ -8,7 +8,7 @@ const {
 
 async function servicesCreation(serviceInput) {
   const services = await createServicesQuery({
-    providerId: serviceInput.providerId,
+    providerId: serviceInput.provider_id,
     name: serviceInput.name,
     description: serviceInput.description,
     duration_minutes: serviceInput.duration_minutes,
