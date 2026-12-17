@@ -13,9 +13,10 @@ async function availabilityService(params) {
   return availability;
 }
 
-async function updateAvailability(id, availabilityData) {
+async function updateAvailability(id, providerId, availabilityData) {
   const updatedAvailability = await availabilityRepository.updateAvailability(
     id,
+    providerId,
     availabilityData,
   );
   return updatedAvailability;

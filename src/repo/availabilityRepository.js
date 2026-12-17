@@ -9,11 +9,11 @@ const availabilityRepository = {
     );
     return rows[0];
   },
-  updateAvailability: async (id, availabilityData) => {
+  updateAvailability: async (id, providerId, availabilityData) => {
     const { rows } = await query(
       `UPDATE availability
        SET day_of_week = $1, start_time = $2, end_time = $3
-       WHERE id = $4
+       WHERE id = $4 AND provider_id = $5
        RETURNING id, day_of_week,
                  to_char(start_time, 'HH24:MI') AS start_time,
                  to_char(end_time, 'HH24:MI') AS end_time`,
@@ -22,6 +22,7 @@ const availabilityRepository = {
         availabilityData.start_time,
         availabilityData.end_time,
         id,
+        providerId,
       ],
     );
     return rows[0];

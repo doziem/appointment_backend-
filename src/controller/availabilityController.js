@@ -11,9 +11,9 @@ const availabilityController = {
     try {
       const availability = await availabilityService({
         providerId: req.providerId,
-        day_of_week: req.body.day_of_week,
-        start_time: req.body.start_time,
-        end_time: req.body.end_time,
+        day_of_week: req.valid.body.day_of_week,
+        start_time: req.valid.body.start_time,
+        end_time: req.valid.body.end_time,
       });
       res.status(201).json(availability);
     } catch (error) {
@@ -24,8 +24,9 @@ const availabilityController = {
   updateAvailability: async (req, res) => {
     try {
       const updatedAvailability = await updateAvailability(
-        req.params.id,
-        req.body,
+        req.valid.params.id,
+        req.providerId,
+        req.valid.body,
       );
       res.status(200).json(updatedAvailability);
     } catch (error) {
@@ -53,7 +54,7 @@ const availabilityController = {
   deleteAvailability: async (req, res) => {
     try {
       const deletedAvailability = await deleteAvailability(
-        req.params.id,
+        req.valid.params.id,
         req.providerId,
       );
       res.status(200).json(deletedAvailability);
