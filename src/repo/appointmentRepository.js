@@ -48,7 +48,7 @@ const appointmentRepository = {
   },
 
   getAppointmentForProviderOrCustomerQuery: async (providerId) => {
-    const [rows] = await db.query(
+    const { rows } = await query(
       "SELECT user_id FROM provider_profiles WHERE id = $1",
       [providerId],
     );
