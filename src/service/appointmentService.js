@@ -77,6 +77,8 @@ async function getAppointmentForProviderOrCustomer(user, id) {
 }
 
 const appointmentService = {
+  getAvailableSlots,
+
   createAppointment: async (data) => {
     const { customer, service_id, date, time, notes } = data;
 

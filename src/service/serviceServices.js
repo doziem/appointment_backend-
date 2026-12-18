@@ -3,11 +3,14 @@ const {
   getServiceByIdQuery,
   updateServiceQuery,
   deleteServiceQuery,
-  getAllServicesQuery,
+  getAllServicesQuery, updateServiceIsActiveQuery, getActiveServiceQuery,
 } = require("../repo/serviceRepository");
+const {checkAppointmentUsageQuery} = require("../repo/appointmentRepository");
+const { getAvailableSlots } = require("./appointmentService");
+const AppError = require("../util/AppError");
 
 async function servicesCreation(serviceInput, providerId) {
-  const services = await createServicesQuery({
+  return await createServicesQuery({
     providerId,
     name: serviceInput.name,
     description: serviceInput.description,
@@ -15,34 +18,50 @@ async function servicesCreation(serviceInput, providerId) {
     price: serviceInput.price,
     is_active: serviceInput.is_active,
   });
-
-  return services;
 }
 
 async function getAllServices() {
-  const services = await getAllServicesQuery();
-  return services;
+  return await getAllServicesQuery();
 }
 
 async function getServiceById(id) {
-  const service = await getServiceByIdQuery(id);
-  return service;
+  return await getServiceByIdQuery(id);
 }
 
 async function updateService(id, providerId, serviceData) {
-  const updatedService = await updateServiceQuery(id, providerId, serviceData);
-  return updatedService;
+  return await updateServiceQuery(id, providerId, serviceData);
 }
 
 async function deleteService(id, providerId) {
-  const deletedService = await deleteServiceQuery(id, providerId);
-  return deletedService;
+  const service = await getServiceByIdQuery(id);
+  if (!service) {
+    throw new Error("Service not found");
+  }
+  if (service.provider_id !== providerId) {
+    throw new Error("Unauthorized to delete this service");
+  }
+  const used = await checkAppointmentUsageQuery(id);
+  if(used.rowCount) {
+  await updateServiceIsActiveQuery(id);
+
+  }
+  return await deleteServiceQuery(id, providerId);
 }
 
+async function getAvailableServiceSlots(params, query) {
+  const {id} = params;
+  const {service_id, date} = query;
+  const service = await getActiveServiceQuery(id, service_id);
+  if (!service) throw new AppError(404, "Service not found");
+  const slots = await getAvailableSlots(id, service, date);
+
+  return { date, service: { id: service.id, name: service.name, duration_minutes: service.duration_minutes }, slots }
+}
 module.exports = {
   servicesCreation,
   getAllServices,
   getServiceById,
   updateService,
   deleteService,
+  getAvailableServiceSlots
 };

@@ -138,4 +138,5 @@ module.exports = {
   listAppointments,
   statusChange,
   servicePatch,
+    slotsQuery
 };

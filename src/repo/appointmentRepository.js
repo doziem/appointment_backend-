@@ -110,6 +110,10 @@ const appointmentRepository = {
 
     return result;
   },
-};
+    checkAppointmentUsageQuery: async (serviceId) => {
+      return await query(
+          'SELECT 1 FROM appointments WHERE service_id = $1 LIMIT 1', [serviceId]);
+    }
+}
 
 module.exports = appointmentRepository;

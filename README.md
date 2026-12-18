@@ -25,6 +25,19 @@ a JWT and a public user object:
 }
 ```
 
+# Providers
+
+- `GET /api/v1/provider?q=&category=&page=&limit=` searches providers.
+- `GET /api/v1/provider/:id` returns provider details, active services, and
+  availability hours.
+- `GET /api/v1/provider/:id/slots?service_id=&date=` returns available booking
+  slots for a provider's service.
+- `GET /api/v1/provider/me` returns the authenticated provider's profile.
+- `PUT /api/v1/provider/me` updates the authenticated provider's profile and
+  contact phone. The profile endpoints require a provider bearer token.
+
+The `:id` in public provider routes is the provider profile ID, not the user ID.
+
 # Database migration
 
 Set `DATABASE_URL` in `.env` to your Neon PostgreSQL connection string with

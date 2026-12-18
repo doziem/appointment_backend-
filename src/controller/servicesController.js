@@ -52,8 +52,9 @@ const servicesController = {
 
   deleteService: async (req, res) => {
     try {
-      const deletedService = await deleteService(req.params.id, req.providerId);
-      res.status(200).json(deletedService);
+       await deleteService(req.params.id, req.providerId);
+      return res.json({ deleted: false, deactivated: true, message: 'Service has bookings, so it was deactivated instead of deleted.' });
+
     } catch (error) {
       res.status(500).json({ error: error.message });
     }

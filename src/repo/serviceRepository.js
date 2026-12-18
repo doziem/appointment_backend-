@@ -53,10 +53,7 @@ const updateServiceQuery = async (id, providerId, serviceData) => {
 };
 
 const deleteServiceQuery = async (id, providerId) => {
-  const { rows } = await query(
-    `DELETE FROM services WHERE id = $1 AND provider_id = $2 RETURNING id, provider_id, name, description, duration_minutes, price, is_active`,
-    [id, providerId],
-  );
+ const { rows } = await query('DELETE FROM services WHERE id = $1', [id])
   return rows[0];
 };
 
@@ -80,6 +77,12 @@ const getActiveServiceQuery = async (providerId, serviceId) => {
   return rows[0];
 };
 
+const updateServiceIsActiveQuery = async (id) => {
+  const { rows } = await query(
+      'UPDATE services SET is_active = FALSE, updated_at = now() WHERE id = $1', [id])
+  return rows[0];
+};
+
 module.exports = {
   createServicesQuery,
   getAllServicesQuery,
@@ -88,4 +91,5 @@ module.exports = {
   deleteServiceQuery,
   getServicesByIdAndIsActiveQuery,
   getActiveServiceQuery,
+  updateServiceIsActiveQuery
 };

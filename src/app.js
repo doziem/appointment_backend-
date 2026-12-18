@@ -28,6 +28,7 @@ app.use("/api/v1/auth", require("./routes/auth"));
 app.use("/api/v1/services", require("./routes/services"));
 app.use("/api/v1/availability", require("./routes/availability"));
 app.use("/api/v1/appointment", require("./routes/appointment"));
+app.use('/api/v1/provider', require('./routes/provider'));
 
 app.use(notFound);
 app.use(errorHandler);
