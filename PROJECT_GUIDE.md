@@ -65,21 +65,6 @@ Install dependencies:
 npm ci
 ```
 
-Create `.env`:
-
-```dotenv
-NODE_ENV=development
-PORT=4000
-DATABASE_URL=postgresql://appointment_app:appointmentApp1234@localhost:5432/appointment_db
-JWT_SECRET=replace-with-at-least-16-random-characters
-JWT_EXPIRES_IN=1d
-CORS_ORIGIN=http://localhost:3000
-APP_TIMEZONE=Africa/Lagos
-SLOT_STEP_MINUTES=30
-MAX_ADVANCE_DAYS=90
-AUTH_RATE_LIMIT=30
-```
-
 Start PostgreSQL with Docker Compose:
 
 ```powershell
