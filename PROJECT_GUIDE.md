@@ -1,4 +1,4 @@
-# Appointment Bookinge
+# Appointment Booking
 
 ## Overview
 
